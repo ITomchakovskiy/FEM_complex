@@ -20,6 +20,12 @@ public class ScalarHierarchicalEllipticProblem<VectorT> where VectorT : VectorBa
     public IFiniteElementMesh<VectorT>? Mesh { get;  set; }
     public double[]? Solution { get; set; }
 
+    private double[][] calcLocalMatrix(double[][] LocalMassMatrix, double[][] LocalStiffnessMatrix)
+    {
+        var result = LocalMassMatrix.Select((row,i) => row.Select((el, j) => el + LocalStiffnessMatrix[i][j]).ToArray()).ToArray();
+        return result;
+    }
+
     public void LoadMaterials(string folder, string file)
     {
         var materialsPath = Path.Join(folder, file);
@@ -283,9 +289,8 @@ public class ScalarHierarchicalEllipticProblem<VectorT> where VectorT : VectorBa
 
                 if(Materials[element.Material] is SolidMaterialForScalarEllipticProblem<VectorT> solidMaterial)
                 {
-                    var localMatrix = scalarElem.CalcLocalMatrix(vertices,
-                                                                 solidMaterial.Lambda,
-                                                                 solidMaterial.Gamma);
+                    var localMatrix = calcLocalMatrix(scalarElem.CalcLocalMassMatrix(vertices,solidMaterial.Gamma),
+                                                      scalarElem.CalcLocalStiffnessMatrix(vertices, solidMaterial.Lambda));
 
                     SLAEAssemblyAlgorhitms.AddLocalMatrixVectorFEM(ElementsMatrix, localMatrix, element.DOFs, element.SortedDofIndices,ElementsRs,BoundarySolution);
 

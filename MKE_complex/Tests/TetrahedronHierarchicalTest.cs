@@ -477,9 +477,9 @@ namespace MKE_complex.Tests
         [Fact]
         public void Test2()
         {
-            // int refinement = 10;
-            // for(int i = 0; i <= refinement; ++i)
-            //     TestFunc(i);
+             int refinement = 10;
+             for(int i = 0; i <= refinement; ++i)
+                 TestFunc(i,"CylindricTest2_1_1");
         }
     }
 }

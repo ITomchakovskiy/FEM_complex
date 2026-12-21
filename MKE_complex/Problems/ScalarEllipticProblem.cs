@@ -20,6 +20,12 @@ public class ScalarEllipticProblem<VectorT> where VectorT : VectorBase<double, V
     private Dictionary<string, IMaterial<VectorT>> Materials;
     public double[]? Solution { get; set; }
 
+    private double[][] calcLocalMatrix(double[][] localMassMatrix, double[][] localStiffnessMatrix)
+    {
+        var result = localMassMatrix.Select((row,i) => row.Select((el,j) => el + localStiffnessMatrix[i][j]).ToArray()).ToArray();
+        return result;
+    }
+
     public double EvaluateDiscrepancy(ReadOnlySpan<VectorT> vertices, Func<VectorT,double> u)
     {
         double discrepancy = 0d;
@@ -135,9 +141,8 @@ public class ScalarEllipticProblem<VectorT> where VectorT : VectorBase<double, V
 
                 if(Materials[element.Material] is SolidMaterialForScalarEllipticProblem<VectorT> solidMaterial)
                 {
-                    var localMatrix = scalarElem.CalcLocalMatrix(vertices,
-                                                              solidMaterial.Lambda,
-                                                             solidMaterial.Gamma);
+                    var localMatrix = calcLocalMatrix(scalarElem.CalcLocalMassMatrix(vertices,solidMaterial.Gamma),
+                                                      scalarElem.CalcLocalStiffnessMatrix(vertices,solidMaterial.Lambda));
 
                     SLAEAssemblyAlgorhitms.AddLocalMatrix(Matrix, localMatrix, element.DOFs, element.SortedDofIndices);
 

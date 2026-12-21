@@ -243,27 +243,39 @@ public class TetrahedronScalarHierarchicalFiniteElement : IFiniteElement3D, IFin
         };
     }
 
-    public double[][] CalcLocalMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Lambda, Func<Vector3D, double> Gamma)
+    private (double[][] alpha, double absDetD) preCalcForLocalMatrix(ReadOnlySpan<Vector3D> vertices)
     {
-        var verticesArray = vertices.ToArray();
-        //var LagrangianVerticesAtDofs = LocalLagrangianVerticesAtDofs().Select(i => TetrahedronLocalCoordinates.LocalCoordinatesToGlobal(verticesArray,i));
-        var LagrangianVerticesAtDofs = GlobalLagrangianVerticesAtDofs(vertices);
-        var AvgLambda = LagrangianVerticesAtDofs.Average(Lambda);
-        var AvgGamma = LagrangianVerticesAtDofs.Average(Gamma);
-
         var AbsDetD = TetrahedronLocalCoordinates.Alpha.CalcAbsDetD(vertices);
         var Alpha = TetrahedronLocalCoordinates.Alpha.CalcAlphas(vertices);
+        return(Alpha, AbsDetD);
+    }
 
-        var Result = TetrahedronHierarchicalCartesianLocalMatrices.CalculateLocalMassMatrix(Order, AbsDetD, AvgGamma, PolinomialType.Simple);
+    public double[][] CalcLocalStiffnessMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Lambda)
+    {
+        var verticesArray = vertices.ToArray();
+        
+        var LagrangianVerticesAtDofs = GlobalLagrangianVerticesAtDofs(vertices);
+        var AvgLambda = LagrangianVerticesAtDofs.Average(Lambda);
 
-        var StiffnessMatrix = TetrahedronHierarchicalCartesianLocalMatrices.CalculateLocalStiffnessMatrix(Order, Alpha, AbsDetD, AvgLambda, PolinomialType.Simple);
+        var preCalc = preCalcForLocalMatrix(vertices);
 
-        for(int i = 0; i < Result.Length; ++i)
-        {
-            for(int j = 0; j < Result[i].Length; ++j)
-                Result[i][j] += StiffnessMatrix[i][j];
-        }
-        return Result;
+        var StiffnessMatrix = TetrahedronHierarchicalCartesianLocalMatrices.CalculateLocalStiffnessMatrix(Order, preCalc.alpha, preCalc.absDetD, AvgLambda, PolinomialType.Simple);
+
+        return StiffnessMatrix;
+    }
+
+    public double[][] CalcLocalMassMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Gamma)
+    {
+        var verticesArray = vertices.ToArray();
+        
+        var LagrangianVerticesAtDofs = GlobalLagrangianVerticesAtDofs(vertices);
+        var AvgGamma = LagrangianVerticesAtDofs.Average(Gamma);
+
+        var preCalc = preCalcForLocalMatrix(vertices);
+
+        var MassMatrix = TetrahedronHierarchicalCartesianLocalMatrices.CalculateLocalMassMatrix(Order, preCalc.absDetD, AvgGamma, PolinomialType.Simple);
+
+        return MassMatrix;
     }
 
     public double[] CalcLocalRightPart(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> F)

@@ -76,7 +76,7 @@ public class TetrahedronScalarLagrangianFiniteElement : IFiniteElement3D, IFinit
 
     public double[][] CalcLocalMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Lambda, Func<Vector3D, double> Gamma)
     {
-        //Functions are hardcode as constants
+        //Functions are hardcoded as constants
         var lambdaAvg = Lambda(new(0d,0d,0d));
         var gammaAvg = Gamma(new(0d,0d,0d));
 
@@ -95,6 +95,35 @@ public class TetrahedronScalarLagrangianFiniteElement : IFiniteElement3D, IFinit
         }
 
         return Result;
+    }
+
+    private (double[][] alpha, double absDetD) preCalcForLocalMatrix(ReadOnlySpan<Vector3D> vertices)
+    {
+        var AbsDetD = TetrahedronLocalCoordinates.Alpha.CalcAbsDetD(vertices);
+        var Alpha = TetrahedronLocalCoordinates.Alpha.CalcAlphas(vertices);
+        return (Alpha, AbsDetD);
+    }
+
+    public double[][] CalcLocalStiffnessMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Lambda)
+    {
+        var lambdaAvg = Lambda(new(0d,0d,0d));
+
+        var preCalc = preCalcForLocalMatrix(vertices);
+
+        var StiffnessMatrix = TetrahedronScalarLagrangianCartesianLocalMatrices.CalculateLocalStiffnessMatrix(Order, preCalc.alpha, preCalc.absDetD, lambdaAvg);
+
+        return StiffnessMatrix;
+    }
+
+    public double[][] CalcLocalMassMatrix(ReadOnlySpan<Vector3D> vertices, Func<Vector3D, double> Gamma)
+    {
+        var gammaAvg = Gamma(new(0d,0d,0d));
+
+        var preCalc = preCalcForLocalMatrix(vertices);
+
+        var MassMatrix = TetrahedronScalarLagrangianCartesianLocalMatrices.CalculateLocalMassMatrix(Order, preCalc.absDetD, gammaAvg);
+
+        return MassMatrix;
     }
 
     public double[][] LocalLagrangianVerticesAtDofs()

@@ -185,34 +185,42 @@ public class TriangleLagrangianFiniteElement : IFiniteElement<Vector2D>, IFinite
         return LocalCoordinates;
     }
 
-    public double[][] CalcLocalMatrix(ReadOnlySpan<Vector2D> vertices, Func<Vector2D, double> Lambda, Func<Vector2D, double> Gamma)
+    private (double[][] alpha, double absDetD) preCalcForLocalMatrix(ReadOnlySpan<Vector2D> vertices)
     {
         var Alpha = TriangleLocalCoordinates.Alpha.CalcAlphas(vertices);
 
         var AbsDetD = TriangleLocalCoordinates.Alpha.CalcAbsDetD(vertices);
+        return (Alpha, AbsDetD);
+    }
+
+    public double[][] CalcLocalStiffnessMatrix(ReadOnlySpan<Vector2D> vertices, Func<Vector2D, double> Lambda)
+    {
+        var preCalc = preCalcForLocalMatrix(vertices);
 
         var verticesArray = vertices.ToArray();
 
         var VerticesAtDofs = GetLocalCoordinatesForDofs().Select(i => TriangleLocalCoordinates.LocalCoordinatesToGlobal(verticesArray, i)).ToArray();
 
         double LambdaAvg = VerticesAtDofs.Average(i => Lambda(i));
-        double GammaAvg = VerticesAtDofs.Average(i => Gamma(i));
 
         var LocalStiffnessMatrix = TriangleLagrangianCartesianLocalMatrices.
-                                    CalculateLocalStiffnessMatrix(Order, Alpha, AbsDetD, LambdaAvg);
+                                    CalculateLocalStiffnessMatrix(Order, preCalc.alpha, preCalc.absDetD, LambdaAvg);
+        return LocalStiffnessMatrix;
+    }
+
+    public double[][] CalcLocalMassMatrix(ReadOnlySpan<Vector2D> vertices, Func<Vector2D, double> Gamma)
+    {
+        var preCalc = preCalcForLocalMatrix(vertices);
+
+        var verticesArray = vertices.ToArray();
+
+        var VerticesAtDofs = GetLocalCoordinatesForDofs().Select(i => TriangleLocalCoordinates.LocalCoordinatesToGlobal(verticesArray, i)).ToArray();
+
+        double GammaAvg = VerticesAtDofs.Average(i => Gamma(i));
 
         var LocalMassMatrix = TriangleLagrangianCartesianLocalMatrices.
-                              CalculateLocalMassMatrix(Order, Alpha, AbsDetD, GammaAvg);
-
-        var result = LocalStiffnessMatrix;
-
-        for(int i = 0; i < DOFs.Length; ++i)
-        {
-            for(int j = 0; j < LocalMassMatrix[i].Length; ++j)
-                result[i][j] += LocalMassMatrix[i][j];
-        }
-                                  
-        return result;
+                              CalculateLocalMassMatrix(Order, preCalc.alpha, preCalc.absDetD, GammaAvg);
+        return LocalMassMatrix;
     }
 
     public double[] CalcLocalRightPart(ReadOnlySpan<Vector2D> vertices, Func<Vector2D, double> F)
