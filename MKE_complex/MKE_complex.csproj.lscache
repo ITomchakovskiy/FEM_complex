@@ -166,6 +166,11 @@ Problems/
  Materials/
   MaterialsClasses/Elliptic/
    Scalar/
+    Parabolic/
+     DirichletConditionForScalarParabolicProblem.cs
+     NeumannConditionForScalarParabolicProblem.cs
+     RobinConditionForScalarParabolicProblem.cs
+     SolidMaterialForScalarParabolicProblem.cs
     DirichletConditionForScalarEllipticProblem.cs
     NeumannConditionForScalarEllipticProblem.cs
     RobinConditionForScalarEllipticProblem.cs
@@ -182,6 +187,7 @@ Problems/
  ProblemTypes.cs
  ScalarEllipticProblem.cs
  ScalarHierarchicalEllipticProblem.cs
+ ScalarPorabolicProblem.cs
  VectorProblem.cs
 Tests/
  AlphaTest.cs

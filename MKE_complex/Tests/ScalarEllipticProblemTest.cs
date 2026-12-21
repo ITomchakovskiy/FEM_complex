@@ -90,7 +90,7 @@ namespace MKE_complex.Tests
             }
         }
 
-            int order = 1;
+            int order = 2;
             int refinement = 0;
 
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;

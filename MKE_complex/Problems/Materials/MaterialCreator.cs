@@ -41,13 +41,13 @@ public static class MaterialCreator
             switch(coordinateSystem)
             {
             case CoordinateSystem.Cartesian:
-                coordinates = ["x", "y", "z" ];
+                coordinates = ["x", "y", "z", "t"];
                 break;
             case CoordinateSystem.Cylindrical:
-                coordinates = ["r", "z", "phi" ];
+                coordinates = ["r", "z", "phi", "t"];
                 break;
             case CoordinateSystem.Spherical:
-                coordinates = ["r", "phi", "psi"];
+                coordinates = ["r", "phi", "psi", "t"];
                 break;
             default:
                 throw new NotImplementedException();
