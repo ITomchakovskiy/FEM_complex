@@ -1,0 +1,7 @@
+[
+    {"Name":"volume1","Functions":{"Lambda":"1","Gamma":"1","F":"-2.0*y - 10.0*z + x^2*y + 5.0 * y^2*z"},"MaterialType":"Solid"},
+    {"Name":"volume2","Functions":{"Lambda":"1","Gamma":"1","F":"-2.0*y - 10.0*z + x^2*y + 5.0 * y^2*z"},"MaterialType":"Solid"},
+    {"Name":"b2","Functions":{"Ug":"x^2*y + 5.0 * y^2*z"},"MaterialType":"DirichletCondition"},
+    {"Name":"contact","Functions":{"Ug":"x^2*y + 5.0 * y^2*z"},"MaterialType":"DirichletCondition"},
+    {"Name":"b3","Functions":{"Ug":"x^2*y + 5.0 * y^2*z"},"MaterialType":"DirichletCondition"}
+]

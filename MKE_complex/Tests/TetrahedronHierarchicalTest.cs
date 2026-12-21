@@ -12,6 +12,7 @@ using MKE_complex.FiniteElements.Elements.ElementsClasses._3D.Hierarchical;
 using MKE_complex.FiniteElements.Elements.ElementsClasses._3D.Lagrangian;
 using MKE_complex.FiniteElements.FiniteElementGeometry._3D;
 using MKE_complex.Mesh;
+using MKE_complex.Mesh.MeshBuilder;
 using MKE_complex.Problems;
 using MKE_complex.Problems.Materials;
 using MKE_complex.Vector;
@@ -365,15 +366,22 @@ namespace MKE_complex.Tests
             }
         }
 
+        private double CalcMinDistance(IFiniteElementMesh<Vector3D> mesh)
+        {
+            var vertices = mesh.Vertices.ToArray();
+            return vertices.Min(v1 => vertices.Where(v2 => v2 != v1).Min(v2 => (v2 - v1).Norm()));
+        }
 
-        private void TestFunc(int refinement)
+
+        private void TestFunc(int refinement, string filename)
         {
             BasisType basis = BasisType.Hierarchical; int order = 3; double h = 0.4d;
             double Length = 10d;
             int scheme = 3;
-            var materialsfile = "materials5.json";
+            //var filename = "TetrTest1_11";
+            var materialsfile = "CubicTest" + ".json";
             //var materialsfile = "Cubic.json";
-            var materialsFolder = "TetrahedronHierarchical";
+            var materialsFolder = "MeshMergerTests";
 
             Assembly assembly = Assembly.GetExecutingAssembly();
 
@@ -381,14 +389,19 @@ namespace MKE_complex.Tests
 
             MaterialCreator.LoadMaterialsAssemblyInfo(assembly);
 
-            var Mesh = CubeMesh2(basis, order, Length);
+            //var Mesh = CubeMesh2(basis, order, Length);
+
+            var builder = new MeshMergerMeshBuilder();
+
+            
+
+            var Mesh = builder.BuildMesh("input/MeshMergerMeshes/" + filename + ".Telma");
 
             //var Mesh = SingleTetrahedron(basis, order, Length);
 
             for(int i = 0; i < refinement; ++i)
                 Mesh = (FiniteElementMesh<Vector3D>)Mesh.Refine();
 
-            Console.WriteLine("Is mesh conforming: " + Mesh.IsMeshConforming());
 
             var problem = new ScalarHierarchicalEllipticProblem<Vector3D>
             //var problem = new ScalarEllipticProblem<Vector3D>
@@ -414,9 +427,10 @@ namespace MKE_complex.Tests
 
                 //return Math.Sin(x/5d) * Math.Cos(y/5d) * Math.Sin(z/5d);
 
-                return Math.Exp((x + y + z) / 5d);
+                //return Math.Exp((x + y + z) / 5d);
                 //return x*x*x + y*y*y + z*z*z;
                 //return x*x*x;
+                return x*x*y + 5.0*y*y*z;
             }
 
             //var discr = problem.EvaluateDiscrepancy(points, A) * Math.Sqrt(Length*Length*Length);
@@ -439,24 +453,33 @@ namespace MKE_complex.Tests
             //var discr = IntegrationTest(problem, A);
 
 
-            Console.WriteLine(discr);
+            Console.WriteLine("discrepancy: " + discr);
+            Console.WriteLine("min distance between vertices: " + CalcMinDistance(problem.Mesh));
         }
 
         [Fact]
         public void Test1()
         {
-            // int refinement = 4;
-            // TestFunc(refinement);
+            int maxRefinement1 = 1, maxRefinement2 = 1;
+            //string[] filenames = ["CubeTest1", "TetrTest1", "TetrTest2", "TetrTest3", "CylindricTest1"];
+            string[] filenames = ["CylindricTest2"];
+            foreach(var filename in filenames)
+            {
+                for(int refinement1 = 1; refinement1 <= maxRefinement1; ++refinement1)
+                {
+                    for(int refinement2 = 1; refinement2 <= maxRefinement2; ++refinement2)
+                        TestFunc(0, filename + $"_{refinement1}_{refinement2}");
+                    
+                }
+            }
         }
 
         [Fact]
         public void Test2()
         {
-            int refinement = 10;
-            for(int i = 0; i <= refinement; ++i)
-                TestFunc(i);
+            // int refinement = 10;
+            // for(int i = 0; i <= refinement; ++i)
+            //     TestFunc(i);
         }
-
-        
     }
 }
