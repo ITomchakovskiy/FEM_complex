@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 using MKE_complex.DofsEnumerators;
 using MKE_complex.FiniteElements;
 using MKE_complex.Matrix;
@@ -9,6 +10,7 @@ using MKE_complex.Matrix.SLAESolvers;
 using MKE_complex.Mesh;
 using MKE_complex.Problems.Materials;
 using MKE_complex.Problems.Materials.MaterialsClasses.Elliptic.Scalar;
+using MKE_complex.Problems.Materials.MaterialsClasses.Elliptic.Scalar.Parabolic;
 using MKE_complex.Vector;
 
 namespace MKE_complex.Problems;
@@ -20,10 +22,52 @@ public class ScalarPorabolicProblem<VectorT> where VectorT : VectorBase<double, 
     private Dictionary<string, IMaterial<VectorT>> Materials;
     public double[]? Solution { get; set; }
 
-    private double[][] calcLocalMatrix(double[][] localMassMatrix, double[][] localStiffnessMatrix)
+    private (double[][] M, double[][] MSigma, double[][] G) calcLocalMassAndStiffnessMatrix(IFiniteElementScalarEllipticProblemCalculation<VectorT> element, SolidMaterialForScalarParabolicProblem<VectorT> material, ReadOnlySpan<VectorT> vertices, double t)
     {
-        var result = localMassMatrix.Select((row,i) => row.Select((el,j) => el + localStiffnessMatrix[i][j]).ToArray()).ToArray();
+        Func<VectorT, double> gammaFunc = vector => material.Gamma(vector, t);
+        Func<VectorT, double> lambdaFunc = vector => material.Lambda(vector, t);
+        //double sigma = vertices.ToArray().Average(v => material.Sigma(v, t));
+        var M = element.CalcLocalMassMatrix(vertices, gammaFunc);
+        var MSigma = element.CalcLocalMassMatrix(vertices, vec => material.Sigma(vec,t));
+        var G = element.CalcLocalStiffnessMatrix(vertices, lambdaFunc);
+        return (M,MSigma,G);
+    }
+
+    private double[][] calcLocalMatrix(double[][] M, double[][] MSigma, double[][] G, SolidMaterialForScalarParabolicProblem<VectorT> material, ReadOnlySpan<VectorT> vertices, (double t_2, double t_1, double t) T)
+    {
+        double Dt = T.t - T.t_2, Dt0 = T.t - T.t_1;
+        double coef = (Dt + Dt0) / (Dt * Dt0);
+        var result = G.Select((row,i) => row.Select((el,j) => el + coef * MSigma[i][j] + M[i][j] ).ToArray()).ToArray();
         return result;
+    }
+
+    private double[][] calcLocalMatrix(double[][] M, double[][] MSigma, double[][] G, SolidMaterialForScalarParabolicProblem<VectorT> material, ReadOnlySpan<VectorT> vertices, (double t_1, double t) T)
+    {
+        double Dt = T.t - T.t_1;
+        double coef = 1d / Dt;
+        var result = G.Select((row,i) => row.Select((el,j) => el + coef * MSigma[i][j] + M[i][j] ).ToArray()).ToArray();
+        return result;
+    }
+
+    private double[] calcLocalRightSide(double[][] MSigma, (double[] q_2, double[] q_1) Q, IFiniteElementScalarEllipticProblemCalculation<VectorT> element, SolidMaterialForScalarParabolicProblem<VectorT> material, ReadOnlySpan<VectorT> vertices, (double t_2, double t_1, double t) T)
+    {
+        var b = element.CalcLocalRightPart(vertices, vec => material.F(vec,T.t));
+        double Dt = T.t - T.t_2, Dt0 = T.t - T.t_1, Dt1 = T.t_1 - T.t_2;
+        double coef_2 = - Dt0 / (Dt * Dt1), coef_1 = Dt / (Dt0 * Dt1);
+        var comp_2 = MSigma.Select((row,i) => row.Select((el,j) => el * Q.q_2[j]).Sum()).ToArray();
+        var comp_1 = MSigma.Select((row,i) => row.Select((el,j) => el * Q.q_1[j]).Sum()).ToArray();
+        var result = b.Select((el, i) => el + coef_2 * comp_2[i] + coef_1 * comp_1[i]);
+        return [.. result];
+    }
+
+    private double[] calcLocalRightSide(double[][] MSigma, double[] q_1, IFiniteElementScalarEllipticProblemCalculation<VectorT> element, SolidMaterialForScalarParabolicProblem<VectorT> material, ReadOnlySpan<VectorT> vertices, (double t_1, double t) T)
+    {
+        var b = element.CalcLocalRightPart(vertices, vec => material.F(vec,T.t));
+        double Dt = T.t - T.t_1;
+        double coef_1 = 1d / Dt;
+        var comp_1 = MSigma.Select((row,i) => row.Select((el,j) => el * q_1[j]).Sum()).ToArray();
+        var result = b.Select((el, i) => el + coef_1 * comp_1[i]);
+        return [.. result];
     }
 
     public double EvaluateDiscrepancy(ReadOnlySpan<VectorT> vertices, Func<VectorT,double> u)
@@ -47,7 +91,6 @@ public class ScalarPorabolicProblem<VectorT> where VectorT : VectorBase<double, 
         
         discrepancy = Math.Sqrt(discrepancy/n);
         return discrepancy;
-
     }
 
     public bool CalculateFunctionAtPoint(VectorT point, out double value)
@@ -141,10 +184,10 @@ public class ScalarPorabolicProblem<VectorT> where VectorT : VectorBase<double, 
 
                 if(Materials[element.Material] is SolidMaterialForScalarEllipticProblem<VectorT> solidMaterial)
                 {
-                    var localMatrix = calcLocalMatrix(scalarElem.CalcLocalMassMatrix(vertices,solidMaterial.Gamma),
-                                                      scalarElem.CalcLocalStiffnessMatrix(vertices,solidMaterial.Lambda));
+                    // var localMatrix = calcLocalMatrix(scalarElem.CalcLocalMassMatrix(vertices,solidMaterial.Gamma),
+                    //                                   scalarElem.CalcLocalStiffnessMatrix(vertices,solidMaterial.Lambda));
 
-                    SLAEAssemblyAlgorhitms.AddLocalMatrix(Matrix, localMatrix, element.DOFs, element.SortedDofIndices);
+                    //SLAEAssemblyAlgorhitms.AddLocalMatrix(Matrix, localMatrix, element.DOFs, element.SortedDofIndices);
 
                     var localRightPart = scalarElem.CalcLocalRightPart(vertices,
                                                                     solidMaterial.F);

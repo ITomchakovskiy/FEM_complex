@@ -56,8 +56,6 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 /utf8output
 /deterministic+
 /langversion:14.0
-/skipanalyzers+
-/features:run-nullable-analysis=never
 /warnaserror+:NU1605,SYSLIB0011
 
 [sourceFiles]
@@ -187,7 +185,7 @@ Problems/
  ProblemTypes.cs
  ScalarEllipticProblem.cs
  ScalarHierarchicalEllipticProblem.cs
- ScalarPorabolicProblem.cs
+ ScalarParabolicProblem.cs
  VectorProblem.cs
 Tests/
  AlphaTest.cs
