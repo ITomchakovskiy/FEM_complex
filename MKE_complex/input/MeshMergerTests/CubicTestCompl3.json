@@ -1,0 +1,14 @@
+[
+    {"Name":"volume1","Functions":{"Lambda":"2","Gamma":"1","F":"x^3 + 2.0*y^3 + 3.0*z^2*y - 12.0*x - 36.0 * y"},"MaterialType":"Solid"},
+    {"Name":"volume2","Functions":{"Lambda":"1","Gamma":"3","F":"12.0*x^3 - 90.0*x^2 + 6.0 * y^3 + 9.0 * z^2 * y - 24.0 * x - 18.0 * y + 60.0"},"MaterialType":"Solid"},
+    {"Name":"bx0","Functions":{"Theta":"0"},"MaterialType":"NeumannCondition"},
+    {"Name":"bx20","Functions":{"Beta":"1","UBeta":"3600.0 + 4.0 * x^3 - 30.0*x^2 + 2.0 * y^3 + 3.0*z^2*y"},"MaterialType":"RobinCondition"},
+    {"Name":"by0_1","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"by10_1","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz0_1","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz10_1","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"by0_2","Functions":{"Ug":"4.0*x^3 - 30.0*x^2 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"by10_2","Functions":{"Ug":"4.0*x^3 - 30.0*x^2 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz0_2","Functions":{"Ug":"4.0*x^3 - 30.0*x^2 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz10_2","Functions":{"Ug":"4.0*x^3 - 30.0*x^2 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"}
+]

@@ -373,13 +373,22 @@ namespace MKE_complex.Tests
         }
 
 
-        private void TestFunc(int refinement, string filename)
+        private void TestFunc(int refinement, string filename, StreamWriter writer)
         {
-            BasisType basis = BasisType.Hierarchical; int order = 3; double h = 0.4d;
+            BasisType basis = BasisType.Hierarchical; int order = 3; double h = 3d;
+            //BasisType basis = BasisType.Hierarchical; int order = 3; double h = 1d;
             double Length = 10d;
             int scheme = 3;
             //var filename = "TetrTest1_11";
-            var materialsfile = "CubicTest" + ".json";
+
+            //var materialsfile = "CubicTest" + ".json";
+            //var materialsfile = "CubicTestCompl3" + ".json";
+            //var materialsfile = "CubicTestCompl2" + ".json";
+            //var materialsfile = "CubicTestCompl4" + ".json";
+            var materialsfile = "CubicTestComplSh" + ".json";
+            //var materialsfile = "CylindricTest3" + ".json";
+            //var materialsfile = "CylindricTestSh" + ".json";
+
             //var materialsfile = "Cubic.json";
             var materialsFolder = "MeshMergerTests";
 
@@ -413,7 +422,8 @@ namespace MKE_complex.Tests
 
             problem.Solve();
 
-            var points = PointsOnRectangle(new(h/2d, h/2d, h/2d), new(Length-h/2d, Length-h/2d,Length-h/2d), new(h, h, h));
+            //var points = PointsOnRectangle(new(h/2d, h/2d, h/2d), new(20-h/2d, 10d-h/2d,10d-h/2d), new(h, h, h));
+            //var points = PointsOnRectangle(new(-2d + h/2d, -5d + h/2d, h/2d), new(5d - h/2d,5d - h/2d,5d - h/2d), new(h, h, h));
 
             double A(Vector3D point)
             {
@@ -430,10 +440,19 @@ namespace MKE_complex.Tests
                 //return Math.Exp((x + y + z) / 5d);
                 //return x*x*x + y*y*y + z*z*z;
                 //return x*x*x;
-                return x*x*y + 5.0*y*y*z;
+
+                //return x*x*y + 5.0*y*y*z;
+                // if(x <= 10d)
+                //     return x*x*x + 2.0*y*y*y + 3.0*z*z*y;
+                // else
+                //     return 4.0 * x*x*x - 30.0 * x*x + 2.0*y*y*y + 3.0*z*z*y;
+                //return x*x + 2.0*y*y + 3.0*y*z;
+                //return y*y*y*y;
+                return Math.Exp((x + y + z) / 10d);
+                //return x*x*x + 2.0*y*y*y + 3.0*z*z*y;
             }
 
-            //var discr = problem.EvaluateDiscrepancy(points, A) * Math.Sqrt(Length*Length*Length);
+            //var discr2 = problem.EvaluateDiscrepancy(points, A, writer);
 
             //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             //BuildTrueLagrangianSolution(problem,A);
@@ -453,8 +472,9 @@ namespace MKE_complex.Tests
             //var discr = IntegrationTest(problem, A);
 
 
-            Console.WriteLine("discrepancy: " + discr);
-            Console.WriteLine("min distance between vertices: " + CalcMinDistance(problem.Mesh));
+            writer.WriteLine("discrepancy: " + discr);
+            //writer.WriteLine()
+            //Console.WriteLine("min distance between vertices: " + CalcMinDistance(problem.Mesh));
         }
 
         [Fact]
@@ -462,14 +482,19 @@ namespace MKE_complex.Tests
         {
             int maxRefinement1 = 1, maxRefinement2 = 1;
             //string[] filenames = ["CubeTest1", "TetrTest1", "TetrTest2", "TetrTest3", "CylindricTest1"];
-            string[] filenames = ["CylindricTest2"];
-            foreach(var filename in filenames)
+
+            //string[] filenames = ["CylindricTest2"];
+            string[] filenames = ["CubicTestCompl1"];
+            using(var writer = new StreamWriter("OUTPUT"))
             {
-                for(int refinement1 = 1; refinement1 <= maxRefinement1; ++refinement1)
+                foreach(var filename in filenames)
                 {
-                    for(int refinement2 = 1; refinement2 <= maxRefinement2; ++refinement2)
-                        TestFunc(0, filename + $"_{refinement1}_{refinement2}");
-                    
+                    for(int refinement1 = 1; refinement1 <= maxRefinement1; ++refinement1)
+                    {
+                        for(int refinement2 = 1; refinement2 <= maxRefinement2; ++refinement2)
+                            TestFunc(0, filename + $"_{refinement1}_{refinement2}", writer);
+
+                    }
                 }
             }
         }
@@ -477,9 +502,14 @@ namespace MKE_complex.Tests
         [Fact]
         public void Test2()
         {
-             int refinement = 10;
-             for(int i = 0; i <= refinement; ++i)
-                 TestFunc(i,"CylindricTest2_1_1");
+            int refinement = 4;
+            using(var writer = new StreamWriter("OUTPUT"))
+            {
+                for(int i = 0; i <= refinement; ++i)
+                    //TestFunc(i,"CylindricTest2_1_1", writer);
+                    TestFunc(i,"CubeTestCompl1_1_1", writer);
+                    //TestFunc(i,"CylindricTest2_1_1", writer);
+            }
         }
     }
 }

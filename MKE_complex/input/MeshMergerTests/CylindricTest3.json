@@ -1,0 +1,6 @@
+[
+    {"Name":"volume1","Functions":{"Lambda":"1","Gamma":"1","F":"x^3 + 2.0*y^3 + 3.0*z^2*y - 6.0*x - 18.0 * y"},"MaterialType":"Solid"},
+    {"Name":"volume2","Functions":{"Lambda":"1","Gamma":"1","F":"x^3 + 2.0*y^3 + 3.0*z^2*y - 6.0*x - 18.0 * y"},"MaterialType":"Solid"},
+    {"Name":"b2","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"},
+    {"Name":"b3","Functions":{"Ug":"x^3 + 2.0*y^3 + 3.0*z^2*y"},"MaterialType":"DirichletCondition"}
+]

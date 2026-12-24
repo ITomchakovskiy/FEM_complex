@@ -1,0 +1,6 @@
+[
+    {"Name":"volume1","Functions":{"Lambda":"1","Gamma":"1","F":"22.0/25.0*e^((x + y + z)/5.0)"},"MaterialType":"Solid"},
+    {"Name":"volume2","Functions":{"Lambda":"1","Gamma":"1","F":"22.0/25.0*e^((x + y + z)/5.0)"},"MaterialType":"Solid"},
+    {"Name":"b2","Functions":{"Ug":"e^((x + y + z)/5.0)"},"MaterialType":"DirichletCondition"},
+    {"Name":"b3","Functions":{"Ug":"e^((x + y + z)/5.0)"},"MaterialType":"DirichletCondition"}
+]

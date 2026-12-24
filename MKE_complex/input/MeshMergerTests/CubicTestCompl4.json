@@ -1,0 +1,14 @@
+[
+    {"Name":"volume1","Functions":{"Lambda":"1","Gamma":"1","F":"y^4 - 12.0 * y^2"},"MaterialType":"Solid"},
+    {"Name":"volume2","Functions":{"Lambda":"1","Gamma":"1","F":"y^4 - 12.0 * y^2"},"MaterialType":"Solid"},
+    {"Name":"bx0","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"bx20","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"by0_1","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"by10_1","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz0_1","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz10_1","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"by0_2","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"by10_2","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz0_2","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"},
+    {"Name":"bz10_2","Functions":{"Ug":"y^4"},"MaterialType":"DirichletCondition"}
+]

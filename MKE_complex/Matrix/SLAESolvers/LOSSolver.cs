@@ -60,7 +60,7 @@ public class LOSSolver
         int k = 1;
         if (discrepancy < MaxDiscrepancy)
         {
-            Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}", discrepancy);
+            Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}\t 0", discrepancy);
             return xV;
         }
         for (; k < Maxiter + 1; k++)
@@ -76,7 +76,7 @@ public class LOSSolver
             discrepancy = r.Norm(); discrepancy *= discrepancy; //квадрат нормы невязки
             if (discrepancy < MaxDiscrepancy)
             {
-                Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}");
+                Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}\t {k}");
                 return xV;
             }
         }
@@ -101,7 +101,7 @@ public class LOSSolver
         int k = 1;
         if (discrepancy < MaxDiscrepancy)
         {
-            Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}", discrepancy);
+            Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}\t0", discrepancy);
             return Xv;
         }
         for (; k < Maxiter + 1; k++)
@@ -109,7 +109,9 @@ public class LOSSolver
             double norm2_p = p.Norm(); norm2_p *= norm2_p; //(p,p)
             double a = double.CreateChecked(p.Scalar(r)) / norm2_p;        //a = (p,r)/(p,p)
             Xv += a * z;                                                    //x = x+a*z
-            r -= a * p;            //r = r -a*p
+            //r -= a * p;            //r = r -a*p
+            //temp
+            r = (pr - A * Xv).Division(DPreconditioner) ;
             Ar1 = r.Division(DPreconditioner);      //Ar = D^(-1)*r
             var Ar2 = A * Ar1;                         //Ar_2 = A*U^(-1)*r
             Ar1 = Ar2.Division(DPreconditioner);        //Ar = D^(-1)*A*U^(-1)*r                             
@@ -121,7 +123,7 @@ public class LOSSolver
             discrepancy = r.Norm(); discrepancy *= discrepancy; //квадрат нормы невязки
             if (discrepancy < MaxDiscrepancy)
             {
-                Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}");
+                Console.WriteLine($"Метод LOS сошелся: {discrepancy:E3}\t{k}");
                 return Xv;
             }
         }

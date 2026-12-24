@@ -32,7 +32,7 @@ public class ScalarHierarchicalEllipticProblem<VectorT> where VectorT : VectorBa
         Materials = MaterialsReader.ReadMaterials<VectorT>(materialsPath, PDE_Type.Elliptic, FieldType.Scalar, CoordinateSystem.Cartesian);
     }
 
-    public double EvaluateDiscrepancy(ReadOnlySpan<VectorT> vertices, Func<VectorT,double> u)
+    public double EvaluateDiscrepancy(ReadOnlySpan<VectorT> vertices, Func<VectorT,double> u, StreamWriter writer)
     {
         double discrepancy = 0d;
         int n = 0;
@@ -43,12 +43,12 @@ public class ScalarHierarchicalEllipticProblem<VectorT> where VectorT : VectorBa
             double value = 0;
             if (CalculateFunctionAtPoint(vertex, out value))
             {
-                Console.WriteLine($" {vertex.AsString(format, separator)}{separator}{value.ToString(format)}{separator}{u(vertex).ToString(format)}{separator}{Math.Abs(value - u(vertex)):E3}");
+                writer.WriteLine($" {vertex.AsString(format, separator)}{separator}{value.ToString(format)}{separator}{u(vertex).ToString(format)}{separator}{Math.Abs(value - u(vertex)):E3}");
                 ++n;
                 discrepancy += Math.Abs(value - u(vertex)) * Math.Abs(value - u(vertex));
             }
             else
-                Console.WriteLine($"{vertex.AsString(format, separator)}{separator}not found");
+                writer.WriteLine($"{vertex.AsString(format, separator)}{separator}not found");
         }
         
         discrepancy = Math.Sqrt(discrepancy/n);
